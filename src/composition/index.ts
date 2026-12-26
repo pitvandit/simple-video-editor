@@ -1,0 +1,6 @@
+export { composeFrame, createCanvasCompositor } from './composeFrame'
+export type { ComposeFrameInput, ComposeLayer, Compositor } from './composeFrame'
+export { layoutClipLayer } from './layout'
+export type { DestRect, LayerLayout, SourceRect } from './layout'
+export { clipContainsTime, clipSpeed, sourceSpan, sourceTimeAt, transitionFactors } from './transitions'
+export type { TransitionFactors } from './transitions'

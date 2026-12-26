@@ -1,0 +1,125 @@
+.preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #101010;
+}
+
+.preview:fullscreen,
+.fallbackFullscreen {
+  background: #000;
+}
+
+.fallbackFullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+
+.frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  border: 1px solid #2a2a2a;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.selection {
+  position: absolute;
+  border: 1px solid var(--accent);
+  cursor: move;
+}
+
+.cropHandle {
+  position: absolute;
+  background: var(--accent);
+}
+
+.cropHandle.top,
+.cropHandle.bottom {
+  left: 12%;
+  right: 12%;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.cropHandle.left,
+.cropHandle.right {
+  top: 12%;
+  bottom: 12%;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.cropHandle.top {
+  top: -3px;
+}
+
+.cropHandle.bottom {
+  bottom: -3px;
+}
+
+.cropHandle.left {
+  left: -3px;
+}
+
+.cropHandle.right {
+  right: -3px;
+}
+
+.mediaHost {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.scrubber {
+  flex: 1 1 120px;
+  min-width: 80px;
+}

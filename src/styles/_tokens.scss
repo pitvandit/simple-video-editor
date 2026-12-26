@@ -1,0 +1,35 @@
+$bg: #151515;
+$panel: #202020;
+$panel-raised: #262626;
+$border: #333333;
+$text: #f2f2f2;
+$text-muted: #9a9a9a;
+$text-dim: #6f6f6f;
+$accent: #3d8bff;
+$accent-hover: #5a9dff;
+$danger: #e05a5a;
+$track-video: #243044;
+$track-audio: #24382e;
+$playhead: #ff4d4d;
+$topbar-height: 48px;
+$font: "IBM Plex Sans", "Segoe UI", sans-serif;
+$mono: "IBM Plex Mono", "SF Mono", ui-monospace, monospace;
+
+:root {
+  --bg: #{$bg};
+  --panel: #{$panel};
+  --panel-raised: #{$panel-raised};
+  --border: #{$border};
+  --text: #{$text};
+  --text-muted: #{$text-muted};
+  --text-dim: #{$text-dim};
+  --accent: #{$accent};
+  --accent-hover: #{$accent-hover};
+  --danger: #{$danger};
+  --track-video: #{$track-video};
+  --track-audio: #{$track-audio};
+  --playhead: #{$playhead};
+  --topbar-height: #{$topbar-height};
+  --font: #{$font};
+  --mono: #{$mono};
+}

@@ -1,0 +1,15 @@
+@mixin focus-ring {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@mixin panel-surface {
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,50 @@
+.inspector {
+  padding: 10px;
+}
+
+.empty,
+.clipName {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+}
+
+.clipName {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.fields {
+  display: grid;
+  gap: 8px;
+}
+
+.fields label {
+  display: grid;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.fields input,
+.fields select {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #151515;
+  color: var(--text);
+}
+
+.fields input[type='range'] {
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.fields input:disabled,
+.fields select:disabled {
+  color: var(--text-dim);
+}
+
+.suffix {
+  display: none;
+}
