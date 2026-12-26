@@ -7,6 +7,7 @@ import {
   downloadExport,
   exportProject,
   outputFileName,
+  projectHasAudio,
   resolveExportSize,
   saveExportWithPicker,
   type ExportJobResult,
@@ -43,7 +44,10 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open) {
-      setDraft(project.exportSettings)
+      setDraft({
+        ...project.exportSettings,
+        includeAudio: project.exportSettings.includeAudio !== false,
+      })
       setRunning(false)
       setProgress(0)
       setStatus('Gotowy do eksportu')
@@ -55,6 +59,8 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
 
   const size = useMemo(() => resolveExportSize(draft, project.settings), [draft, project.settings])
   const duration = timelineDuration(project.clips)
+  const hasAudio = projectHasAudio(project)
+  const includeAudio = hasAudio && draft.includeAudio !== false
   const canExport = project.clips.length > 0 && duration > 0 && !running
 
   const patch = (next: Partial<ExportSettings>) => {
@@ -74,6 +80,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
       crf: Math.max(0, Math.min(51, Math.round(draft.crf))),
       bitrateKbps: Math.max(100, Math.round(draft.bitrateKbps)),
       audioBitrateKbps: Math.max(32, Math.round(draft.audioBitrateKbps)),
+      includeAudio: hasAudio && draft.includeAudio !== false,
       fileName: outputFileName(draft),
       codec: draft.format === 'webm' ? 'vp9' : 'h264',
     }
@@ -206,7 +213,18 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
           </label>
           <label>
             Kodek
-            <input value={draft.format === 'webm' ? 'VP9 + Opus' : 'H.264 + AAC'} readOnly />
+            <input
+              value={
+                includeAudio
+                  ? draft.format === 'webm'
+                    ? 'VP9 + Opus'
+                    : 'H.264 + AAC'
+                  : draft.format === 'webm'
+                    ? 'VP9'
+                    : 'H.264'
+              }
+              readOnly
+            />
           </label>
         </div>
 
@@ -302,12 +320,25 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
             <input
               type="number"
               min={32}
-              disabled={running}
+              disabled={running || !includeAudio}
               value={draft.audioBitrateKbps}
               onChange={(event) => patch({ audioBitrateKbps: Number(event.target.value) })}
             />
           </label>
         </div>
+
+        <label className={[styles.check, !hasAudio ? styles.checkDisabled : ''].filter(Boolean).join(' ')}>
+          <input
+            type="checkbox"
+            checked={!includeAudio}
+            disabled={running || !hasAudio}
+            onChange={(event) => patch({ includeAudio: !event.target.checked })}
+          />
+          <span>
+            Eksportuj bez audio
+            {!hasAudio ? <small>Timeline nie ma ścieżki audio.</small> : null}
+          </span>
+        </label>
 
         <div className={styles.row}>
           <label>

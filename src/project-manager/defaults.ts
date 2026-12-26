@@ -56,6 +56,7 @@ export function createDefaultExportSettings(fps: ProjectFps, projectName: string
     bitrateKbps: 12000,
     fps,
     audioBitrateKbps: 192,
+    includeAudio: true,
     fileName: `${projectName}.mp4`,
   }
 }

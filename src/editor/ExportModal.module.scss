@@ -23,6 +23,39 @@
   color: var(--text-muted);
 }
 
+.form input:disabled,
+.form select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text);
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.check span {
+  display: grid;
+  gap: 2px;
+}
+
+.check small {
+  color: var(--text-dim);
+}
+
+.checkDisabled {
+  color: var(--text-dim);
+  cursor: not-allowed;
+}
+
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;

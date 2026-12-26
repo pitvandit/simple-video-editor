@@ -5,6 +5,7 @@ import { isAbortError, throwIfAborted } from './abort'
 import { encodeExport, frameFileName, type EncodeResult } from './encode'
 import { mixProjectAudio } from './mixAudio'
 import { FrameRenderer } from './renderFrames'
+import { shouldExportAudio } from './settings'
 
 export interface ExportProgress {
   ratio: number
@@ -39,8 +40,13 @@ export async function exportProject(
     const ffmpeg = await getFFmpeg()
     throwIfAborted(signal)
 
-    onProgress({ ratio: 0.06, label: 'Miksowanie audio…' })
-    const audio = await mixProjectAudio(project, signal)
+    const exportAudio = shouldExportAudio(project)
+    if (exportAudio) {
+      onProgress({ ratio: 0.06, label: 'Miksowanie audio…' })
+    }
+    const audio = exportAudio
+      ? await mixProjectAudio(project, signal)
+      : { wav: null, warnings: [] as string[] }
     warnings.push(...audio.warnings)
 
     for (let index = 0; index < frameCount; index += 1) {

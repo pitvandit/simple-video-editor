@@ -141,6 +141,7 @@ function normalizeExportSettings(
         ? raw.fps
         : settings.fps,
     audioBitrateKbps: positiveNumber(raw.audioBitrateKbps, 192),
+    includeAudio: raw.includeAudio !== false,
     fileName:
       typeof raw.fileName === 'string' && raw.fileName.trim()
         ? raw.fileName

@@ -6,5 +6,7 @@ export {
   QUALITY_CRF,
   mimeForFormat,
   outputFileName,
+  projectHasAudio,
   resolveExportSize,
+  shouldExportAudio,
 } from './settings'

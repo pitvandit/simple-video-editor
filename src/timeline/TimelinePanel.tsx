@@ -44,6 +44,10 @@ import styles from './TimelinePanel.module.scss'
 
 const DEFAULT_DURATION = 60
 
+function transitionMarkWidth(effectDuration: number, clipDuration: number, zoom: number): number {
+  return Math.max(0, Math.min(effectDuration, clipDuration) * zoom)
+}
+
 type DragState =
   | {
       type: 'move'
@@ -572,6 +576,26 @@ export function TimelinePanel() {
                           onClipPointerDown(event, clip, edge)
                         }}
                       >
+                        {clip.transitionIn ? (
+                          <span
+                            className={styles.clipTransitionIn}
+                            style={{
+                              width: transitionMarkWidth(clip.transitionIn.duration, view.duration, zoom),
+                            }}
+                            title={`Wejście · ${clip.transitionIn.duration.toFixed(1)} s`}
+                            aria-hidden="true"
+                          />
+                        ) : null}
+                        {clip.transitionOut ? (
+                          <span
+                            className={styles.clipTransitionOut}
+                            style={{
+                              width: transitionMarkWidth(clip.transitionOut.duration, view.duration, zoom),
+                            }}
+                            title={`Wyjście · ${clip.transitionOut.duration.toFixed(1)} s`}
+                            aria-hidden="true"
+                          />
+                        ) : null}
                         <span className={styles.clipHandle} data-edge="start" />
                         <strong>{mediaNames[clip.sourceId] ?? 'Klip'}</strong>
                         <span className={styles.clipHandle} data-edge="end" />

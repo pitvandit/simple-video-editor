@@ -39,6 +39,7 @@ export interface ExportSettings {
   bitrateKbps: number
   fps: ProjectFps
   audioBitrateKbps: number
+  includeAudio: boolean
   fileName: string
 }
 
