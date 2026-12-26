@@ -4,6 +4,7 @@ Lokalny edytor wideo działający w przeglądarce. Materiały pozostają na komp
 
 ## Aktualny zakres
 
+- ekran startowy z logo, nowym projektem (z Project Settings) i otwarciem istniejącego
 - layout edytora (Media Library, Preview, Inspector, Timeline)
 - lokalny model projektu
 - Project Settings

@@ -30,7 +30,8 @@ Czas montażu jest liczbą sekund (`number`). Timecode wyświetlany jest z FPS p
 - Object URL wideo i miniatur są zwalniane przy usunięciu materiału i zamknięciu projektu.
 - Metadane kontenera (kodek, FPS, audio) są czytane z wycinków pliku, bez ładowania całego materiału do RAM.
 - Miniatury są kodowane w Web Workerze przez `OffscreenCanvas`.
-- Po wczytaniu JSON albo odświeżeniu aplikacja otwiera pliki przez zapisane uchwyty. Wskazanie ponowne jest potrzebne dopiero wtedy, gdy uchwytu nie ma albo pliku nie da się już odczytać.
+- Aplikacja startuje od ekranu z logo oraz wyborem nowego albo istniejącego projektu. Nowy projekt najpierw otwiera Project Settings; dopiero potwierdzenie przechodzi do edytora. Zamknięcie projektu czyści sesję i wraca do tego ekranu.
+- Po wczytaniu JSON aplikacja otwiera pliki przez zapisane uchwyty. Wskazanie ponowne jest potrzebne dopiero wtedy, gdy uchwytu nie ma albo pliku nie da się już odczytać.
 
 ## Kompozycja
 

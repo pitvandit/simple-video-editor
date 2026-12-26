@@ -3,14 +3,18 @@ import { Splitter } from '@/components/Splitter/Splitter'
 import { ExportModal, ProjectSettingsModal, Topbar } from '@/editor'
 import { InspectorPanel } from '@/editor/InspectorPanel'
 import { MediaLibraryPanel } from '@/media-library'
-import { hydrateProjectSession, scheduleSessionPersist } from '@/project-manager'
+import { scheduleSessionPersist } from '@/project-manager'
 import { PreviewPanel } from '@/preview-engine/PreviewPanel'
 import { useEditorStore, useProjectStore } from '@/state'
 import { TimelinePanel } from '@/timeline'
 import { useTimelineShortcuts } from '@/timeline/shortcuts'
 import styles from './EditorLayout.module.scss'
 
-export function EditorLayout() {
+interface EditorLayoutProps {
+  onCloseProject: () => void
+}
+
+export function EditorLayout({ onCloseProject }: EditorLayoutProps) {
   const leftPanelWidth = useEditorStore((state) => state.leftPanelWidth)
   const rightPanelWidth = useEditorStore((state) => state.rightPanelWidth)
   const timelineHeight = useEditorStore((state) => state.timelineHeight)
@@ -22,7 +26,6 @@ export function EditorLayout() {
   useTimelineShortcuts()
 
   useEffect(() => {
-    void hydrateProjectSession()
     return useProjectStore.subscribe(() => {
       scheduleSessionPersist()
     })
@@ -33,6 +36,7 @@ export function EditorLayout() {
       <Topbar
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenExport={() => setExportOpen(true)}
+        onCloseProject={onCloseProject}
       />
 
       <div className={styles.workspace}>

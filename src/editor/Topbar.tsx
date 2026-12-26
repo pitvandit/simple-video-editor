@@ -12,9 +12,10 @@ import styles from './Topbar.module.scss'
 interface TopbarProps {
   onOpenSettings: () => void
   onOpenExport: () => void
+  onCloseProject: () => void
 }
 
-export function Topbar({ onOpenSettings, onOpenExport }: TopbarProps) {
+export function Topbar({ onOpenSettings, onOpenExport, onCloseProject }: TopbarProps) {
   const projectId = useProjectStore((state) => state.project.id)
   const projectName = useProjectStore((state) => state.project.name)
   const statusLabel = useProjectStore((state) => state.statusLabel)
@@ -82,6 +83,7 @@ export function Topbar({ onOpenSettings, onOpenExport }: TopbarProps) {
     closeProject()
     resetUi()
     void clearProjectSession()
+    onCloseProject()
   }
 
   return (

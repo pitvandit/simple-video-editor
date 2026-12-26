@@ -16,9 +16,16 @@ import styles from './ProjectSettingsModal.module.scss'
 interface ProjectSettingsModalProps {
   open: boolean
   onClose: () => void
+  onConfirm?: () => void
+  confirmLabel?: string
 }
 
-export function ProjectSettingsModal({ open, onClose }: ProjectSettingsModalProps) {
+export function ProjectSettingsModal({
+  open,
+  onClose,
+  onConfirm,
+  confirmLabel = 'Zapisz',
+}: ProjectSettingsModalProps) {
   const settings = useProjectStore((state) => state.project.settings)
   const updateSettings = useProjectStore((state) => state.updateSettings)
   const [draft, setDraft] = useState<ProjectSettings>(settings)
@@ -52,12 +59,18 @@ export function ProjectSettingsModal({ open, onClose }: ProjectSettingsModalProp
   }
 
   const apply = () => {
-    updateSettings({
+    const nextSettings = {
       ...draft,
       width: Math.max(16, even(draft.width)),
       height: Math.max(16, even(draft.height)),
-    })
+    }
+
+    if (!settingsEqual(settings, nextSettings)) {
+      updateSettings(nextSettings)
+    }
+
     onClose()
+    onConfirm?.()
   }
 
   return (
@@ -69,7 +82,7 @@ export function ProjectSettingsModal({ open, onClose }: ProjectSettingsModalProp
         <>
           <Button onClick={onClose}>Anuluj</Button>
           <Button variant="accent" onClick={apply}>
-            Zapisz
+            {confirmLabel}
           </Button>
         </>
       }
@@ -166,6 +179,16 @@ export function ProjectSettingsModal({ open, onClose }: ProjectSettingsModalProp
         </label>
       </div>
     </Modal>
+  )
+}
+
+function settingsEqual(left: ProjectSettings, right: ProjectSettings): boolean {
+  return (
+    left.width === right.width &&
+    left.height === right.height &&
+    left.fps === right.fps &&
+    left.aspectRatio === right.aspectRatio &&
+    left.backgroundColor === right.backgroundColor
   )
 }
 
