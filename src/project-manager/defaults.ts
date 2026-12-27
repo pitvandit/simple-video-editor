@@ -26,7 +26,7 @@ export const ASPECT_OPTIONS: { id: AspectRatioPreset; label: string }[] = [
   { id: '9:16', label: '9:16' },
   { id: '1:1', label: '1:1' },
   { id: '4:3', label: '4:3' },
-  { id: 'custom', label: 'Niestandardowe' },
+  { id: 'custom', label: 'Custom' },
 ]
 
 export const DEFAULT_VIDEO_TRACK_HEIGHT = 64
@@ -66,7 +66,7 @@ export function createDefaultTracks(): Track[] {
     {
       id: createId(),
       type: 'video',
-      name: 'Wideo 2',
+      name: 'Video 2',
       order: 0,
       locked: false,
       hidden: false,
@@ -76,7 +76,7 @@ export function createDefaultTracks(): Track[] {
     {
       id: createId(),
       type: 'video',
-      name: 'Wideo 1',
+      name: 'Video 1',
       order: 1,
       locked: false,
       hidden: false,

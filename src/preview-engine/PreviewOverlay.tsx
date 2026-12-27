@@ -104,7 +104,7 @@ export function PreviewOverlay({ clip, frameWidth, frameHeight, cropMode }: Prev
     }
 
     useProjectStore.getState().replaceTimeline(drag.before)
-    commitTimelineChange(drag.mode === 'move' ? 'Przesuń klip w podglądzie' : 'Zmień crop', after)
+    commitTimelineChange(drag.mode === 'move' ? 'Move clip in preview' : 'Change crop', after)
   }
 
   return (

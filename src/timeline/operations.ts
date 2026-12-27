@@ -36,7 +36,7 @@ function mediaById(id: string): MediaAsset | undefined {
 
 function nextTrackName(tracks: Track[], type: TrackType): string {
   const count = tracks.filter((track) => track.type === type).length + 1
-  return type === 'video' ? `Wideo ${count}` : `Audio ${count}`
+  return type === 'video' ? `Video ${count}` : `Audio ${count}`
 }
 
 function normalizeOrders(tracks: Track[]): Track[] {
@@ -98,7 +98,7 @@ export function addMediaAssetToTrack(
   }
 
   commitTimelineChange(
-    'Dodaj klip',
+    'Add clip',
     {
       tracks: project.tracks,
       clips: [...project.clips, ...created],
@@ -179,7 +179,7 @@ export function moveClips(
     return
   }
 
-  commitTimelineChange('Przesuń klip', { tracks: project.tracks, clips: nextClips }, clipIds)
+  commitTimelineChange('Move clip', { tracks: project.tracks, clips: nextClips }, clipIds)
 }
 
 export function trimClip(
@@ -228,7 +228,7 @@ export function trimClip(
     return
   }
 
-  commitTimelineChange(edge === 'start' ? 'Przytnij początek' : 'Przytnij koniec', {
+  commitTimelineChange(edge === 'start' ? 'Trim start' : 'Trim end', {
     tracks: project.tracks,
     clips: nextClips,
   })
@@ -276,7 +276,7 @@ export function splitSelectedOrPlayhead(): void {
     createdIds.push(left.id, right.id)
   }
 
-  commitTimelineChange('Podziel klip', { tracks: project.tracks, clips: nextClips }, createdIds)
+  commitTimelineChange('Split clip', { tracks: project.tracks, clips: nextClips }, createdIds)
 }
 
 export function deleteSelectedClips(): void {
@@ -293,7 +293,7 @@ export function deleteSelectedClips(): void {
     return !isTrackEditable(trackById(project.tracks, clip.trackId))
   })
 
-  commitTimelineChange('Usuń klip', { tracks: project.tracks, clips: remaining }, [])
+  commitTimelineChange('Delete clip', { tracks: project.tracks, clips: remaining }, [])
 }
 
 export function duplicateSelectedClips(): void {
@@ -328,7 +328,7 @@ export function duplicateSelectedClips(): void {
   }
 
   commitTimelineChange(
-    'Duplikuj klip',
+    'Duplicate clip',
     { tracks: project.tracks, clips: [...project.clips, ...created] },
     created.map((clip) => clip.id),
   )
@@ -353,7 +353,7 @@ export function addTrack(type: TrackType): void {
       ? normalizeOrders([track, ...ordered])
       : normalizeOrders([...ordered, track])
 
-  commitTimelineChange(type === 'video' ? 'Dodaj ścieżkę wideo' : 'Dodaj ścieżkę audio', {
+  commitTimelineChange(type === 'video' ? 'Add video track' : 'Add audio track', {
     tracks: nextTracks,
     clips: snapshot.clips,
   })
@@ -372,7 +372,7 @@ export function removeTrack(trackId: string): void {
   }
 
   commitTimelineChange(
-    'Usuń ścieżkę',
+    'Remove track',
     {
       tracks: normalizeOrders(snapshot.tracks.filter((item) => item.id !== trackId)),
       clips: snapshot.clips.filter((clip) => clip.trackId !== trackId),
@@ -394,7 +394,7 @@ export function reorderTrack(trackId: string, direction: -1 | 1): void {
   const [moved] = next.splice(index, 1)
   next.splice(nextIndex, 0, moved)
 
-  commitTimelineChange('Zmień kolejność ścieżek', {
+  commitTimelineChange('Reorder tracks', {
     tracks: normalizeOrders(next),
     clips: snapshot.clips,
   })

@@ -18,11 +18,11 @@ export async function readVideoElement(objectUrl: string): Promise<VideoElementI
     await waitForEvent(video, 'loadedmetadata', 15000)
 
     if (!Number.isFinite(video.duration) || video.duration <= 0) {
-      throw new Error('Nie udało się odczytać długości materiału.')
+      throw new Error('Could not read the media duration.')
     }
 
     if (video.videoWidth <= 0 || video.videoHeight <= 0) {
-      throw new Error('Przeglądarka nie potrafi zdekodować obrazu tego pliku.')
+      throw new Error('The browser cannot decode the picture in this file.')
     }
 
     const playback = await inspectPlayback(video)
@@ -128,7 +128,7 @@ function waitForEvent(
   return new Promise((resolve, reject) => {
     const timeout = window.setTimeout(() => {
       cleanup()
-      reject(new Error('Przekroczono czas odczytu metadanych.'))
+      reject(new Error('Timed out while reading metadata.'))
     }, timeoutMs)
 
     const onSuccess = () => {
@@ -138,7 +138,7 @@ function waitForEvent(
 
     const onError = () => {
       cleanup()
-      reject(new Error('Przeglądarka nie obsługuje tego formatu lub kodeka.'))
+      reject(new Error('The browser does not support this format or codec.'))
     }
 
     const cleanup = () => {

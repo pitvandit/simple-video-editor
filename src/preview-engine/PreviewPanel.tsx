@@ -164,7 +164,7 @@ export function PreviewPanel() {
             step={1 / settings.fps}
             value={Math.min(playhead, duration)}
             disabled={project.clips.length === 0}
-            aria-label="Przewijanie podglądu"
+            aria-label="Preview scrubber"
             onChange={(event) => {
               setIsPlaying(false)
               setPlayhead(Number(event.target.value))
@@ -174,10 +174,10 @@ export function PreviewPanel() {
             onClick={() => setCropMode((value) => !value)}
             disabled={!selectedClip || selectedClip.kind === 'audio'}
           >
-            {cropMode ? 'Pozycja' : 'Crop'}
+            {cropMode ? 'Position' : 'Crop'}
           </Button>
           <Button onClick={() => void toggleFullscreen()}>
-            {isFullscreen ? 'Zamknij pełny ekran' : 'Pełny ekran'}
+            {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
           </Button>
         </div>
         <div className={styles.mediaHost} ref={mediaHostRef} aria-hidden="true" />

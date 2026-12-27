@@ -60,7 +60,7 @@ export async function encodeExport(input: EncodeInput): Promise<EncodeResult> {
 
     const data = await ffmpeg.readFile(outputName, 'binary', { signal })
     if (typeof data === 'string' || data.byteLength === 0) {
-      throw new Error('FFmpeg nie zwrócił pliku wyjściowego.')
+      throw new Error('FFmpeg did not return an output file.')
     }
 
     const copy = new Uint8Array(data.byteLength)
@@ -180,7 +180,7 @@ function formatEncodeError(settings: ExportSettings, logs: string[]): string {
   const detail = logs.slice(-6).join(' ').trim()
   const codec = settings.format === 'webm' ? 'WebM / VP9' : 'MP4 / H.264'
   if (detail) {
-    return `Nie udało się zakodować ${codec}. ${detail}`
+    return `Could not encode ${codec}. ${detail}`
   }
-  return `Nie udało się zakodować ${codec}. Sprawdź ustawienia eksportu.`
+  return `Could not encode ${codec}. Check the export settings.`
 }

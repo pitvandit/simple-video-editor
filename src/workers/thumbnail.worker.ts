@@ -11,7 +11,7 @@ self.onmessage = async (event: MessageEvent<ThumbnailRequest>) => {
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
     const context = canvas.getContext('2d')
     if (!context) {
-      throw new Error('Brak kontekstu OffscreenCanvas.')
+      throw new Error('OffscreenCanvas context is unavailable.')
     }
 
     context.drawImage(bitmap, 0, 0)
@@ -22,7 +22,7 @@ self.onmessage = async (event: MessageEvent<ThumbnailRequest>) => {
     bitmap.close()
     self.postMessage({
       id,
-      error: error instanceof Error ? error.message : 'Nie udało się utworzyć miniatury.',
+      error: error instanceof Error ? error.message : 'Could not create the thumbnail.',
     })
   }
 }

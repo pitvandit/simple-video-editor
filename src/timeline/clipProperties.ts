@@ -14,7 +14,7 @@ import { commitTimelineChange } from './commands'
 export function updateClipProperties(
   clipId: string,
   patch: Partial<Clip>,
-  label = 'Zmień właściwości klipu',
+  label = 'Change clip properties',
 ): void {
   const project = useProjectStore.getState().project
   const clip = project.clips.find((item) => item.id === clipId)
@@ -108,7 +108,7 @@ function applyClipSpeed(clipId: string, speed: number): void {
     return
   }
 
-  commitTimelineChange('Zmień prędkość klipu', {
+  commitTimelineChange('Change clip speed', {
     tracks: project.tracks,
     clips: nextClips,
   })

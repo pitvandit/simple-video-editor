@@ -51,8 +51,8 @@ export function Modal({
       >
         <header className={styles.header}>
           <h2 id="modal-title">{title}</h2>
-          <Button variant="ghost" onClick={onClose} aria-label="Zamknij" disabled={!dismissible}>
-            Zamknij
+          <Button variant="ghost" onClick={onClose} aria-label="Close" disabled={!dismissible}>
+            Close
           </Button>
         </header>
         <div className={styles.body}>{children}</div>

@@ -19,7 +19,7 @@ export class FrameRenderer {
     this.canvas.height = project.settings.height
     const ctx = this.canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) {
-      throw new Error('Nie udało się utworzyć canvas eksportu.')
+      throw new Error('Could not create the export canvas.')
     }
     this.ctx = ctx
     this.host = document.createElement('div')
@@ -61,7 +61,7 @@ export class FrameRenderer {
           if (result) {
             resolve(result)
           } else {
-            reject(new Error('Nie udało się zakodować klatki podglądu.'))
+            reject(new Error('Could not encode the preview frame.'))
           }
         },
         'image/jpeg',
@@ -90,7 +90,7 @@ export class FrameRenderer {
   ): Promise<HTMLVideoElement | null> {
     const runtime = useMediaRuntimeStore.getState().records[sourceId]
     if (!runtime?.objectUrl) {
-      this.warn(`Pominięto warstwę bez lokalnego pliku źródłowego.`)
+      this.warn(`Skipped a layer with no local source file.`)
       return null
     }
 
@@ -126,7 +126,7 @@ export class FrameRenderer {
       this.warn(
         error instanceof Error
           ? error.message
-          : 'Nie udało się odczytać klatki źródła. Format może być nieobsługiwany.',
+          : 'Could not read the source frame. The format may be unsupported.',
       )
       return null
     }
@@ -180,7 +180,7 @@ function waitFor(
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(() => {
       cleanup()
-      reject(new Error('Przekroczono czas oczekiwania na klatkę źródła.'))
+      reject(new Error('Timed out waiting for the source frame.'))
     }, timeoutMs)
 
     const onEvent = () => {
@@ -190,7 +190,7 @@ function waitFor(
 
     const onError = () => {
       cleanup()
-      reject(new Error('Przeglądarka nie potrafi zdekodować tego źródła wideo.'))
+      reject(new Error('The browser cannot decode this video source.'))
     }
 
     const cleanup = () => {

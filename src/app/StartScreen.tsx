@@ -35,7 +35,7 @@ export function StartScreen({ onEnterEditor }: StartScreenProps) {
       await applyLoadedProject(project)
       onEnterEditor()
     } catch (openError) {
-      setError(openError instanceof Error ? openError.message : 'Nie udało się otworzyć projektu.')
+      setError(openError instanceof Error ? openError.message : 'Could not open the project.')
     } finally {
       setBusy(false)
     }
@@ -51,26 +51,26 @@ export function StartScreen({ onEnterEditor }: StartScreenProps) {
             <path d="M26 24.5v15l15-7.5-15-7.5z" fill="#3D8BFF" />
           </svg>
           <h1>LocalCut</h1>
-          <p>Lokalny edytor wideo. Materiały zostają na tym komputerze.</p>
+          <p>Local video editor. Media stays on this computer.</p>
         </div>
 
         <div className={styles.actions}>
           <Button variant="accent" onClick={startNewProject} disabled={busy}>
-            Nowy projekt
+            New project
           </Button>
           <Button onClick={() => void openExistingProject()} disabled={busy}>
-            Otwórz istniejący
+            Open existing
           </Button>
         </div>
 
         {error ? <p className={styles.error}>{error}</p> : null}
       </main>
 
-      <footer className={styles.footer}>Autor: Piotr Czarnecki</footer>
+      <footer className={styles.footer}>Author: Piotr Czarnecki</footer>
 
       <ProjectSettingsModal
         open={settingsOpen}
-        confirmLabel="Utwórz projekt"
+        confirmLabel="Create project"
         onClose={() => setSettingsOpen(false)}
         onConfirm={onEnterEditor}
       />

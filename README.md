@@ -23,6 +23,14 @@ npm install
 npm run dev
 ```
 
+## Wdrożenie
+
+```bash
+npm run build
+```
+
+Skopiuj zawartość `dist` na serwer statyczny, także do podkatalogu. Na Apache zostaw plik `.htaccess` z `dist`, żeby `.wasm` było serwowane jako `application/wasm`.
+
 ## Dokumentacja
 
 Decyzje techniczne: [docs/architecture.md](docs/architecture.md)

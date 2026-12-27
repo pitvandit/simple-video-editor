@@ -1,6 +1,6 @@
 export function throwIfAborted(signal: AbortSignal): void {
   if (signal.aborted) {
-    throw new DOMException('Eksport anulowany.', 'AbortError')
+    throw new DOMException('Export cancelled.', 'AbortError')
   }
 }
 

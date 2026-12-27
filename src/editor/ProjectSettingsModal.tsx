@@ -24,7 +24,7 @@ export function ProjectSettingsModal({
   open,
   onClose,
   onConfirm,
-  confirmLabel = 'Zapisz',
+  confirmLabel = 'Save',
 }: ProjectSettingsModalProps) {
   const settings = useProjectStore((state) => state.project.settings)
   const updateSettings = useProjectStore((state) => state.updateSettings)
@@ -80,7 +80,7 @@ export function ProjectSettingsModal({
       onClose={onClose}
       footer={
         <>
-          <Button onClick={onClose}>Anuluj</Button>
+          <Button onClick={onClose}>Cancel</Button>
           <Button variant="accent" onClick={apply}>
             {confirmLabel}
           </Button>
@@ -89,7 +89,7 @@ export function ProjectSettingsModal({
     >
       <div className={styles.form}>
         <label>
-          Rozdzielczość
+          Resolution
           <select
             value={resolutionPreset}
             onChange={(event) => setResolutionPreset(event.target.value as ResolutionPresetId)}
@@ -105,7 +105,7 @@ export function ProjectSettingsModal({
 
         <div className={styles.row}>
           <label>
-            Szerokość
+            Width
             <input
               type="number"
               min={16}
@@ -120,7 +120,7 @@ export function ProjectSettingsModal({
             />
           </label>
           <label>
-            Wysokość
+            Height
             <input
               type="number"
               min={16}
@@ -156,7 +156,7 @@ export function ProjectSettingsModal({
         </label>
 
         <label>
-          Proporcje
+          Aspect ratio
           <select
             value={draft.aspectRatio}
             onChange={(event) => {

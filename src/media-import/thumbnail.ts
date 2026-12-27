@@ -35,7 +35,7 @@ export async function createThumbnail(objectUrl: string, duration: number): Prom
     canvas.height = THUMB_HEIGHT
     const context = canvas.getContext('2d')
     if (!context) {
-      throw new Error('Brak kontekstu Canvas.')
+      throw new Error('Canvas context is unavailable.')
     }
 
     context.fillStyle = '#000'
@@ -65,7 +65,7 @@ export async function createThumbnail(objectUrl: string, duration: number): Prom
 async function encodeThumbnail(bitmap: ImageBitmap): Promise<Blob> {
   if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') {
     bitmap.close()
-    throw new Error('Worker miniatur jest niedostępny.')
+    throw new Error('The thumbnail worker is unavailable.')
   }
 
   const thumbnailWorker = getWorker()
@@ -99,12 +99,12 @@ function getWorker(): Worker {
       return
     }
 
-    request.reject(new Error(event.data.error ?? 'Błąd miniatury.'))
+    request.reject(new Error(event.data.error ?? 'Thumbnail error.'))
   }
 
   worker.onerror = () => {
     for (const request of pending.values()) {
-      request.reject(new Error('Worker miniatur zakończył się błędem.'))
+      request.reject(new Error('The thumbnail worker failed.'))
     }
     pending.clear()
   }
@@ -116,7 +116,7 @@ function waitFor(target: HTMLMediaElement, eventName: string, timeoutMs: number)
   return new Promise((resolve, reject) => {
     const timeout = window.setTimeout(() => {
       cleanup()
-      reject(new Error('Przekroczono czas generowania miniatury.'))
+      reject(new Error('Timed out while generating the thumbnail.'))
     }, timeoutMs)
 
     const onSuccess = () => {
@@ -126,7 +126,7 @@ function waitFor(target: HTMLMediaElement, eventName: string, timeoutMs: number)
 
     const onError = () => {
       cleanup()
-      reject(new Error('Nie udało się odczytać klatki miniatury.'))
+      reject(new Error('Could not read the thumbnail frame.'))
     }
 
     const cleanup = () => {

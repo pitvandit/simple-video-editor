@@ -9,7 +9,7 @@ import { secondsToTimecode } from '@/utils/time'
 import styles from './InspectorPanel.module.scss'
 
 const TRANSITIONS: Array<{ id: TransitionType | 'none'; label: string }> = [
-  { id: 'none', label: 'Brak' },
+  { id: 'none', label: 'None' },
   { id: 'cross-dissolve', label: 'Cross Dissolve' },
   { id: 'fade-in', label: 'Fade In' },
   { id: 'fade-out', label: 'Fade Out' },
@@ -37,37 +37,37 @@ export function InspectorPanel() {
     <Panel title="Inspector">
       <div className={styles.inspector}>
         {selected.length === 0 ? (
-          <p className={styles.empty}>Zaznacz klip, aby edytować właściwości.</p>
+          <p className={styles.empty}>Select a clip to edit its properties.</p>
         ) : selected.length > 1 && !clip ? (
-          <p className={styles.empty}>Zaznaczono {selected.length} klipy.</p>
+          <p className={styles.empty}>{selected.length} clips selected.</p>
         ) : (
-          <p className={styles.clipName}>{asset?.name ?? 'Klip'}</p>
+          <p className={styles.clipName}>{asset?.name ?? 'Clip'}</p>
         )}
 
         {clip ? (
           <div className={styles.fields}>
-            <ReadField label="Pozycja na timeline" value={secondsToTimecode(clip.timelineStart, fps)} />
-            <ReadField label="Czas rozpoczęcia" value={secondsToTimecode(clip.sourceStart, fps)} />
-            <ReadField label="Czas zakończenia" value={secondsToTimecode(clip.sourceEnd, fps)} />
-            <ReadField label="Długość" value={secondsToTimecode(clip.duration, fps)} />
+            <ReadField label="Timeline position" value={secondsToTimecode(clip.timelineStart, fps)} />
+            <ReadField label="Start time" value={secondsToTimecode(clip.sourceStart, fps)} />
+            <ReadField label="End time" value={secondsToTimecode(clip.sourceEnd, fps)} />
+            <ReadField label="Duration" value={secondsToTimecode(clip.duration, fps)} />
             <NumberField
-              label="Skala"
+              label="Scale"
               value={Math.round(clip.scale * 100)}
               suffix="%"
               onCommit={(value) => patch({ scale: Math.max(0.01, value / 100) })}
             />
             <NumberField
-              label="Pozycja X"
+              label="Position X"
               value={Math.round(clip.positionX)}
               onCommit={(value) => patch({ positionX: value })}
             />
             <NumberField
-              label="Pozycja Y"
+              label="Position Y"
               value={Math.round(clip.positionY)}
               onCommit={(value) => patch({ positionY: value })}
             />
             <NumberField
-              label="Obrót"
+              label="Rotation"
               value={clip.rotation}
               suffix="°"
               onCommit={(value) => patch({ rotation: value })}
@@ -99,7 +99,7 @@ export function InspectorPanel() {
               onCommit={(value) => patch({ opacity: Math.min(1, Math.max(0, value / 100)) })}
             />
             <NumberField
-              label="Głośność"
+              label="Volume"
               value={Math.round(clip.volume * 100)}
               suffix="%"
               onCommit={(value) => patch({ volume: Math.min(1, Math.max(0, value / 100)) })}
@@ -109,17 +109,17 @@ export function InspectorPanel() {
               onCommit={(speed) => patch({ speed })}
             />
             <TransitionField
-              label="Przejście wejścia"
+              label="In transition"
               value={clip.transitionIn}
               onCommit={(transition) => patch({ transitionIn: transition })}
             />
             <TransitionField
-              label="Przejście wyjścia"
+              label="Out transition"
               value={clip.transitionOut}
               onCommit={(transition) => patch({ transitionOut: transition })}
             />
             <label>
-              Dopasowanie
+              Fit mode
               <select
                 value={clip.fitMode}
                 onChange={(event) => patch({ fitMode: event.target.value as FitMode })}
@@ -133,24 +133,24 @@ export function InspectorPanel() {
         ) : (
           <div className={styles.fields}>
             {[
-              'Pozycja na timeline',
-              'Czas rozpoczęcia',
-              'Czas zakończenia',
-              'Długość',
-              'Skala',
-              'Pozycja X',
-              'Pozycja Y',
-              'Obrót',
+              'Timeline position',
+              'Start time',
+              'End time',
+              'Duration',
+              'Scale',
+              'Position X',
+              'Position Y',
+              'Rotation',
               'Crop top',
               'Crop bottom',
               'Crop left',
               'Crop right',
               'Opacity',
-              'Głośność',
-              'Prędkość',
-              'Przejście wejścia',
-              'Przejście wyjścia',
-              'Dopasowanie',
+              'Volume',
+              'Speed',
+              'In transition',
+              'Out transition',
+              'Fit mode',
             ].map((label) => (
               <ReadField key={label} label={label} value="" />
             ))}
@@ -225,14 +225,14 @@ function SpeedField({
 
   return (
     <label>
-      Prędkość {shown.toFixed(2)}×
+      Speed {shown.toFixed(2)}×
       <input
         type="range"
         min={MIN_CLIP_SPEED}
         max={MAX_CLIP_SPEED}
         step={0.05}
         value={shown}
-        aria-label="Prędkość klipu"
+        aria-label="Clip speed"
         onPointerDown={() => {
           setDraft(value)
           setDragging(true)
@@ -286,7 +286,7 @@ function TransitionField({
         disabled={!value}
         defaultValue={value?.duration ?? 0.5}
         key={`${label}-duration-${value?.duration ?? 0}`}
-        aria-label={`${label} — czas`}
+        aria-label={`${label} duration`}
         onBlur={(event) => {
           if (!value) {
             return

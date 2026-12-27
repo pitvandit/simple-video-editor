@@ -45,7 +45,7 @@ export function useTimelineShortcuts(): void {
         event.preventDefault()
         if (
           useProjectStore.getState().dirty &&
-          !window.confirm('Otworzyć inny projekt? Niezapisane zmiany zostaną utracone.')
+          !window.confirm('Open another project? Unsaved changes will be lost.')
         ) {
           return
         }

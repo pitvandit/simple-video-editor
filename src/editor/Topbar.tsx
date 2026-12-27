@@ -51,14 +51,14 @@ export function Topbar({ onOpenSettings, onOpenExport, onCloseProject }: TopbarP
         markSaved()
       }
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Nie udało się zapisać projektu.')
+      window.alert(error instanceof Error ? error.message : 'Could not save the project.')
     } finally {
       setBusy(false)
     }
   }
 
   const handleOpen = async () => {
-    if (dirty && !window.confirm('Otworzyć inny projekt? Niezapisane zmiany zostaną utracone.')) {
+    if (dirty && !window.confirm('Open another project? Unsaved changes will be lost.')) {
       return
     }
 
@@ -69,14 +69,14 @@ export function Topbar({ onOpenSettings, onOpenExport, onCloseProject }: TopbarP
         await applyLoadedProject(project)
       }
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Nie udało się otworzyć projektu.')
+      window.alert(error instanceof Error ? error.message : 'Could not open the project.')
     } finally {
       setBusy(false)
     }
   }
 
   const handleClose = () => {
-    if (dirty && !window.confirm('Zamknąć projekt? Niezapisane zmiany zostaną utracone.')) {
+    if (dirty && !window.confirm('Close the project? Unsaved changes will be lost.')) {
       return
     }
 
@@ -99,7 +99,7 @@ export function Topbar({ onOpenSettings, onOpenExport, onCloseProject }: TopbarP
         <input
           className={styles.name}
           value={draftName}
-          aria-label="Nazwa projektu"
+          aria-label="Project name"
           onChange={(event) => {
             const nextName = event.target.value
             setDraftName(nextName)
@@ -116,25 +116,25 @@ export function Topbar({ onOpenSettings, onOpenExport, onCloseProject }: TopbarP
       </div>
 
       <div className={styles.actions}>
-        <Button onClick={() => void handleOpen()} disabled={busy} title="Otwórz projekt JSON">
-          Otwórz
+        <Button onClick={() => void handleOpen()} disabled={busy} title="Open project JSON">
+          Open
         </Button>
-        <Button onClick={() => void handleSave()} disabled={busy} title="Zapisz projekt JSON">
-          Zapisz
+        <Button onClick={() => void handleSave()} disabled={busy} title="Save project JSON">
+          Save
         </Button>
-        <Button onClick={undo} disabled={!canUndo} title="Cofnij">
+        <Button onClick={undo} disabled={!canUndo} title="Undo">
           Undo
         </Button>
-        <Button onClick={redo} disabled={!canRedo} title="Ponów">
+        <Button onClick={redo} disabled={!canRedo} title="Redo">
           Redo
         </Button>
         <Button onClick={onOpenSettings}>Project Settings</Button>
-        <Button onClick={handleClose}>Zamknij</Button>
+        <Button onClick={handleClose}>Close</Button>
         <Button
           variant="accent"
           onClick={onOpenExport}
           disabled={clipCount === 0}
-          title={clipCount === 0 ? 'Dodaj klipy na timeline, aby eksportować' : 'Eksportuj film'}
+          title={clipCount === 0 ? 'Add clips to the timeline to export' : 'Export video'}
         >
           Export
         </Button>

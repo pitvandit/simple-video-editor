@@ -6,7 +6,7 @@ import {
   createDefaultTracks,
 } from './defaults'
 
-export function createProject(name = 'Nowy projekt'): Project {
+export function createProject(name = 'New project'): Project {
   const now = new Date().toISOString()
   const settings = createDefaultSettings()
 

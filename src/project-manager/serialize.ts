@@ -24,16 +24,16 @@ export function parseProjectJson(text: string): Project {
   try {
     parsed = JSON.parse(text) as unknown
   } catch {
-    throw new Error('Plik projektu nie jest poprawnym JSON.')
+    throw new Error('The project file is not valid JSON.')
   }
 
   if (!isRecord(parsed)) {
-    throw new Error('Plik projektu ma nieprawidłową strukturę.')
+    throw new Error('The project file has an invalid structure.')
   }
 
   const document = parsed.version === 1 && isRecord(parsed.project) ? parsed.project : parsed
   if (!isRecord(document) || typeof document.id !== 'string' || typeof document.name !== 'string') {
-    throw new Error('Plik nie wygląda na projekt LocalCut.')
+    throw new Error('The file does not look like a LocalCut project.')
   }
 
   return normalizeProject(document)
@@ -67,12 +67,12 @@ function normalizeProject(raw: Record<string, unknown>): Project {
   const clips = Array.isArray(raw.clips) ? raw.clips.flatMap(normalizeClip) : []
 
   if (tracks.length === 0) {
-    throw new Error('Projekt nie zawiera ścieżek timeline.')
+    throw new Error('The project has no timeline tracks.')
   }
 
   return {
     id: String(raw.id),
-    name: String(raw.name).trim() || 'Projekt lokalny',
+    name: String(raw.name).trim() || 'Local project',
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date().toISOString(),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
     settings,
@@ -198,7 +198,7 @@ function normalizeTrack(value: unknown): Track[] {
     {
       id: value.id,
       type: value.type === 'audio' ? 'audio' : 'video',
-      name: typeof value.name === 'string' ? value.name : 'Ścieżka',
+      name: typeof value.name === 'string' ? value.name : 'Track',
       order: typeof value.order === 'number' ? value.order : 0,
       locked: Boolean(value.locked),
       hidden: Boolean(value.hidden),

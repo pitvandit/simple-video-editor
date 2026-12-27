@@ -473,12 +473,12 @@ export function TimelinePanel() {
         <div className={styles.toolbar}>
           <Button onClick={() => splitSelectedOrPlayhead()}>Split</Button>
           <Button onClick={() => duplicateSelectedClips()} disabled={selectedClipIds.length === 0}>
-            Duplikuj
+            Duplicate
           </Button>
           <Button onClick={() => deleteSelectedClips()} disabled={selectedClipIds.length === 0}>
-            Usuń
+            Delete
           </Button>
-          <Button onClick={() => addTrack('video')}>+ Wideo</Button>
+          <Button onClick={() => addTrack('video')}>+ Video</Button>
           <Button onClick={() => addTrack('audio')}>+ Audio</Button>
           <Button onClick={() => setTimelineZoom(zoom - 12)} disabled={zoom <= MIN_TIMELINE_ZOOM}>
             −
@@ -499,7 +499,7 @@ export function TimelinePanel() {
     >
       <div className={styles.timeline}>
         <div className={styles.headers} ref={headersRef}>
-          <div className={styles.rulerHeader}>Ścieżki</div>
+          <div className={styles.rulerHeader}>Tracks</div>
           {orderedTracks.map((track) => (
             <TrackHeader
               key={track.id}
@@ -582,7 +582,7 @@ export function TimelinePanel() {
                             style={{
                               width: transitionMarkWidth(clip.transitionIn.duration, view.duration, zoom),
                             }}
-                            title={`Wejście · ${clip.transitionIn.duration.toFixed(1)} s`}
+                            title={`In · ${clip.transitionIn.duration.toFixed(1)} s`}
                             aria-hidden="true"
                           />
                         ) : null}
@@ -592,12 +592,12 @@ export function TimelinePanel() {
                             style={{
                               width: transitionMarkWidth(clip.transitionOut.duration, view.duration, zoom),
                             }}
-                            title={`Wyjście · ${clip.transitionOut.duration.toFixed(1)} s`}
+                            title={`Out · ${clip.transitionOut.duration.toFixed(1)} s`}
                             aria-hidden="true"
                           />
                         ) : null}
                         <span className={styles.clipHandle} data-edge="start" />
-                        <strong>{mediaNames[clip.sourceId] ?? 'Klip'}</strong>
+                        <strong>{mediaNames[clip.sourceId] ?? 'Clip'}</strong>
                         <span className={styles.clipHandle} data-edge="end" />
                       </div>
                     )
@@ -663,7 +663,7 @@ function TrackHeader({ track, canRemove, onChange }: TrackHeaderProps) {
     <div className={styles.trackHeader} style={{ height: track.height }}>
       <div className={styles.trackMeta}>
         <strong>{track.name}</strong>
-        <span>{track.type === 'video' ? 'Wideo' : 'Audio'}</span>
+        <span>{track.type === 'video' ? 'Video' : 'Audio'}</span>
       </div>
       <div className={styles.trackActions}>
         <button
@@ -690,14 +690,14 @@ function TrackHeader({ track, canRemove, onChange }: TrackHeaderProps) {
             {track.muted ? 'Unmute' : 'Mute'}
           </button>
         )}
-        <button type="button" onClick={() => reorderTrack(track.id, -1)} aria-label="Przesuń ścieżkę wyżej">
+        <button type="button" onClick={() => reorderTrack(track.id, -1)} aria-label="Move track up">
           ↑
         </button>
-        <button type="button" onClick={() => reorderTrack(track.id, 1)} aria-label="Przesuń ścieżkę niżej">
+        <button type="button" onClick={() => reorderTrack(track.id, 1)} aria-label="Move track down">
           ↓
         </button>
         {canRemove ? (
-          <button type="button" onClick={() => removeTrack(track.id)} aria-label={`Usuń ścieżkę ${track.name}`}>
+          <button type="button" onClick={() => removeTrack(track.id)} aria-label={`Remove track ${track.name}`}>
             ×
           </button>
         ) : null}
@@ -708,7 +708,7 @@ function TrackHeader({ track, canRemove, onChange }: TrackHeaderProps) {
         onPointerMove={onResizeMove}
         role="separator"
         aria-orientation="horizontal"
-        aria-label={`Wysokość ścieżki ${track.name}`}
+        aria-label={`Track height ${track.name}`}
       />
     </div>
   )

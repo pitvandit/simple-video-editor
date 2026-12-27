@@ -70,7 +70,7 @@ export async function attachMediaFile(
   handle: FileSystemFileHandle | null,
 ): Promise<void> {
   if (!isSupportedVideoFile(file)) {
-    throw new Error(`Pominięto ${file.name}: obsługiwane są MP4, MOV, WebM i AVI.`)
+    throw new Error(`Skipped ${file.name}: MP4, MOV, WebM, and AVI are supported.`)
   }
 
   const current = useMediaRuntimeStore.getState().records[assetId]
@@ -105,7 +105,7 @@ export async function attachMediaFile(
       await rememberMediaHandle(projectId, assetId, file, asset.fingerprint, handle)
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Nie udało się podłączyć pliku.'
+    const message = error instanceof Error ? error.message : 'Could not attach the file.'
     useMediaRuntimeStore.getState().patch(assetId, {
       status: 'error',
       error: `${file.name}: ${message}`,
@@ -159,7 +159,7 @@ export async function restoreMediaHandles(projectId: string, assets: MediaAsset[
         ? await handle.queryPermission({ mode: 'read' })
         : 'granted'
       if (permission !== 'granted') {
-        rememberMissingHandle(asset.id, handle, 'Przywróć dostęp do pliku źródłowego.')
+        rememberMissingHandle(asset.id, handle, 'Restore access to the source file.')
         continue
       }
 
@@ -171,8 +171,8 @@ export async function restoreMediaHandles(projectId: string, assets: MediaAsset[
         asset.id,
         null,
         isMissingFileError(error)
-          ? 'Nie znaleziono pliku źródłowego. Wskaż go ponownie.'
-          : 'Wskaż ponownie plik źródłowy. Projekt JSON nie zawiera filmu.',
+          ? 'Source file not found. Select it again.'
+          : 'Select the source file again. The project JSON does not contain the video.',
       )
     }
   }
@@ -241,8 +241,8 @@ export async function requestStoredHandleAccess(
         item.asset.id,
         isMissingFileError(error) ? null : item.handle,
         isMissingFileError(error)
-          ? 'Nie znaleziono pliku źródłowego. Wskaż go ponownie.'
-          : 'Wskaż ponownie plik źródłowy. Projekt JSON nie zawiera filmu.',
+          ? 'Source file not found. Select it again.'
+          : 'Select the source file again. The project JSON does not contain the video.',
       )
     }
   }
@@ -279,8 +279,8 @@ export function markProjectMediaMissing(assets: MediaAsset[]): void {
       error:
         current?.error ??
         (current?.handle
-          ? 'Przywróć dostęp do pliku źródłowego.'
-          : 'Wskaż ponownie plik źródłowy. Projekt JSON nie zawiera filmu.'),
+          ? 'Restore access to the source file.'
+          : 'Select the source file again. The project JSON does not contain the video.'),
     })
   }
 }

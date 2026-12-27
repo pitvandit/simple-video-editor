@@ -29,14 +29,14 @@ function openDatabase(): Promise<IDBDatabase> {
       }
     }
     request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('Nie udało się otworzyć magazynu lokalnego.'))
+    request.onerror = () => reject(request.error ?? new Error('Could not open local storage.'))
   })
 }
 
 function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('Błąd magazynu lokalnego.'))
+    request.onerror = () => reject(request.error ?? new Error('Local storage error.'))
   })
 }
 

@@ -44,13 +44,13 @@ Preview Engine trzyma pulę `HTMLVideoElement`, synchronizuje aktywne klipy do p
 ## Workery i pamięć
 
 - Miniatury i FFmpeg.wasm działają poza wątkiem UI.
-- `@ffmpeg/ffmpeg` ładuje lokalny `@ffmpeg/core` w osobnym workerze. Rdzeń nie jest pobierany z CDN, bo COEP `require-corp` blokuje obce zasoby bez CORP.
+- `@ffmpeg/ffmpeg` ładuje lokalny `@ffmpeg/core` w osobnym workerze. Worker jest bundlowany przez Vite, żeby na hostingu statycznym nie brakowało jego modułów. Rdzeń nie jest pobierany z CDN.
 - Liczba jednocześnie dekodowanych filmów jest ograniczona pulą elementów `<video>` w podglądzie i eksporcie.
 - Przy dużych plikach aplikacja ostrzega, że podgląd i eksport mogą zużyć dużo pamięci. Źródła nadal nie są kopiowane do RAM w całości przy imporcie.
 - Eksport składa klatki przez `composeFrame`, zapisuje JPEG-i pojedynczo do pamięci FFmpeg i koduje MP4/H.264 albo WebM/VP9. Źródła audio są dekodowane po jednym pliku; duże pliki są zapisywane do FFmpeg partiami. W eksporcie można pominąć audio; gdy timeline nie ma ścieżki dźwiękowej, ta opcja jest wyłączona.
 - Anulowanie eksportu przerywa pętlę klatek i kończy worker FFmpeg.
 
-Nagłówki `Cross-Origin-Opener-Policy` i `Cross-Origin-Embedder-Policy` są ustawione w Vite pod `SharedArrayBuffer`.
+Build produkcyjny używa jednowątkowego `@ffmpeg/core`, więc Apache nie musi ustawiać `SharedArrayBuffer`. W `dist` jest `.htaccess` z typem MIME `application/wasm`.
 
 ## Historia edycji
 

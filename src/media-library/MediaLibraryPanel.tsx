@@ -35,10 +35,10 @@ export function MediaLibraryPanel() {
     [media, records],
   )
   const missingNeedAccess = missing.filter(
-    (asset) => records[asset.id]?.error === 'Przywróć dostęp do pliku źródłowego.',
+    (asset) => records[asset.id]?.error === 'Restore access to the source file.',
   )
   const missingGone = missing.filter((asset) =>
-    records[asset.id]?.error?.startsWith('Nie znaleziono pliku źródłowego'),
+    records[asset.id]?.error?.startsWith('Source file not found'),
   )
   const largeFiles = media.filter((asset) => asset.sizeBytes >= LARGE_FILE_BYTES)
 
@@ -52,8 +52,8 @@ export function MediaLibraryPanel() {
     try {
       const result = await importVideoFiles(files)
       const parts = [
-        result.imported > 0 ? `Zaimportowano ${result.imported}.` : null,
-        result.failed > 0 ? `Nie udało się odczytać ${result.failed}.` : null,
+        result.imported > 0 ? `Imported ${result.imported}.` : null,
+        result.failed > 0 ? `Could not read ${result.failed}.` : null,
         ...result.messages,
       ].filter(Boolean)
       setNotice(parts.join(' ') || null)
@@ -96,7 +96,7 @@ export function MediaLibraryPanel() {
     if (projectFile) {
       if (
         useProjectStore.getState().dirty &&
-        !window.confirm('Otworzyć inny projekt? Niezapisane zmiany zostaną utracone.')
+        !window.confirm('Open another project? Unsaved changes will be lost.')
       ) {
         return
       }
@@ -104,9 +104,9 @@ export function MediaLibraryPanel() {
       try {
         const project = await readProjectFile(projectFile)
         await applyLoadedProject(project)
-        setNotice(`Wczytano projekt ${project.name}.`)
+        setNotice(`Loaded project ${project.name}.`)
       } catch (error) {
-        setNotice(error instanceof Error ? error.message : 'Nie udało się otworzyć projektu.')
+        setNotice(error instanceof Error ? error.message : 'Could not open the project.')
       }
       return
     }
@@ -121,7 +121,7 @@ export function MediaLibraryPanel() {
       await requestStoredHandleAccess(projectId, missingMediaAssets())
       const stillMissing = missingMediaAssets()
       if (stillMissing.length === 0) {
-        setNotice('Przywrócono dostęp do plików źródłowych.')
+        setNotice('Restored access to the source files.')
         return
       }
 
@@ -130,8 +130,8 @@ export function MediaLibraryPanel() {
         const result = await relinkPickedFiles(picked)
         setNotice(
           result.unmatched.length > 0
-            ? `Podłączono ${result.relinked}. Nie dopasowano: ${result.unmatched.join(', ')}.`
-            : `Ponownie podłączono ${result.relinked} plików.`,
+            ? `Relinked ${result.relinked}. Unmatched: ${result.unmatched.join(', ')}.`
+            : `Relinked ${result.relinked} files.`,
         )
         return
       }
@@ -140,7 +140,7 @@ export function MediaLibraryPanel() {
         relinkInputRef.current?.click()
       }
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'Nie udało się podłączyć plików.')
+      setNotice(error instanceof Error ? error.message : 'Could not relink the files.')
     } finally {
       setImporting(false)
     }
@@ -215,50 +215,50 @@ export function MediaLibraryPanel() {
               return
             }
             void relinkPickedFiles([...files].map((file) => ({ file, handle: null }))).then((result) => {
-              setNotice(`Ponownie podłączono ${result.relinked} plików.`)
+              setNotice(`Relinked ${result.relinked} files.`)
             })
             event.target.value = ''
           }}
         />
 
         <div className={`${styles.dropzone} ${dragging ? styles.dropzoneActive : ''}`}>
-          Upuść pliki MP4, MOV, WebM lub AVI. Materiały zostają na tym komputerze.
+          Drop MP4, MOV, WebM, or AVI files. Media stays on this computer.
         </div>
 
         {missing.length > 0 ? (
           <div className={styles.missing}>
             <p>
               {missingGone.length === missing.length
-                ? `Nie znaleziono ${missing.length} ${
-                    missing.length === 1 ? 'pliku źródłowego' : 'plików źródłowych'
-                  }. ${missing.length === 1 ? 'Wskaż go ponownie.' : 'Wskaż je ponownie.'}`
+                ? `Could not find ${missing.length} source ${
+                    missing.length === 1 ? 'file' : 'files'
+                  }. Select ${missing.length === 1 ? 'it' : 'them'} again.`
                 : missingNeedAccess.length > 0
-                  ? `Brak dostępu do ${missing.length} ${
-                      missing.length === 1 ? 'pliku źródłowego' : 'plików źródłowych'
-                    }. Przywróć dostęp albo wskaż plik, jeśli nie ma go już na dysku.`
-                  : `Brak dostępu do ${missing.length} ${
-                      missing.length === 1 ? 'pliku źródłowego' : 'plików źródłowych'
-                    }. JSON projektu nie zawiera filmów — wskaż je ponownie.`}
+                  ? `No access to ${missing.length} source ${
+                      missing.length === 1 ? 'file' : 'files'
+                    }. Restore access, or select the file if it is no longer on disk.`
+                  : `No access to ${missing.length} source ${
+                      missing.length === 1 ? 'file' : 'files'
+                    }. The project JSON does not contain videos — select them again.`}
             </p>
             <Button onClick={() => void relinkMissing()} disabled={importing}>
               {missingNeedAccess.length > 0 && missingGone.length === 0
-                ? 'Przywróć dostęp'
-                : 'Wskaż pliki'}
+                ? 'Restore access'
+                : 'Select files'}
             </Button>
           </div>
         ) : null}
 
         {largeFiles.length > 0 ? (
           <p className={styles.notice}>
-            Duże pliki zostają na dysku. Podgląd dekoduje tylko widoczne warstwy, ale eksport może
-            zużyć dużo pamięci.
+            Large files stay on disk. Preview decodes only visible layers, but export can use a
+            lot of memory.
           </p>
         ) : null}
 
         {notice ? <p className={styles.notice}>{notice}</p> : null}
 
         {media.length === 0 ? (
-          <p className={styles.empty}>Brak zaimportowanych materiałów.</p>
+          <p className={styles.empty}>No imported media.</p>
         ) : (
           <ul className={styles.list}>
             {media.map((asset) => {
@@ -280,16 +280,16 @@ export function MediaLibraryPanel() {
                     {runtime?.thumbnailUrl ? (
                       <img src={runtime.thumbnailUrl} alt="" />
                     ) : (
-                      <span>{status === 'loading' ? '…' : 'Brak'}</span>
+                      <span>{status === 'loading' ? '…' : 'None'}</span>
                     )}
                   </div>
                   <div className={styles.meta}>
                     <strong title={asset.name}>{asset.name}</strong>
                     {status === 'loading' ? (
-                      <span>Odczytywanie metadanych…</span>
+                      <span>Reading metadata…</span>
                     ) : status === 'error' || status === 'missing' ? (
                       <span className={styles.error}>
-                        {runtime?.error ?? 'Brak lokalnego pliku. Wskaż go ponownie.'}
+                        {runtime?.error ?? 'Local file missing. Select it again.'}
                       </span>
                     ) : (
                       <>
@@ -300,10 +300,10 @@ export function MediaLibraryPanel() {
                           {formatFps(asset.fps)} · {formatBytes(asset.sizeBytes)}
                         </span>
                         <span>
-                          {asset.codec ?? 'Kodek —'}
+                          {asset.codec ?? 'Codec —'}
                           {asset.hasAudio
                             ? ` · audio${asset.audioChannels ? ` ${asset.audioChannels} ch` : ''}`
-                            : ' · bez audio'}
+                            : ' · no audio'}
                         </span>
                       </>
                     )}
@@ -315,16 +315,16 @@ export function MediaLibraryPanel() {
                         className={styles.remove}
                         onClick={() => void relinkOne(asset.id)}
                       >
-                        Wskaż
+                        Select
                       </button>
                     ) : null}
                     <button
                       type="button"
                       className={styles.remove}
                       onClick={() => removeMediaAsset(asset.id)}
-                      aria-label={`Usuń ${asset.name}`}
+                      aria-label={`Remove ${asset.name}`}
                     >
-                      Usuń
+                      Remove
                     </button>
                   </div>
                 </li>

@@ -35,7 +35,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
   const [wasOpen, setWasOpen] = useState(open)
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [status, setStatus] = useState('Gotowy do eksportu')
+  const [status, setStatus] = useState('Ready to export')
   const [error, setError] = useState<string | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
   const [result, setResult] = useState<ExportJobResult | null>(null)
@@ -50,7 +50,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
       })
       setRunning(false)
       setProgress(0)
-      setStatus('Gotowy do eksportu')
+      setStatus('Ready to export')
       setError(null)
       setWarnings([])
       setResult(null)
@@ -69,7 +69,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
     setError(null)
     setWarnings([])
     setProgress(0)
-    setStatus('Gotowy do eksportu')
+    setStatus('Ready to export')
   }
 
   const startExport = async () => {
@@ -94,7 +94,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
     setError(null)
     setWarnings([])
     setProgress(0)
-    setStatus('Przygotowanie eksportu…')
+    setStatus('Preparing export…')
 
     const controller = new AbortController()
     abortRef.current = controller
@@ -110,15 +110,15 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
       )
       setResult(exported)
       setWarnings(exported.warnings)
-      setStatus(`Gotowe: ${exported.fileName} · ${formatBytes(exported.blob.size)}`)
+      setStatus(`Done: ${exported.fileName} · ${formatBytes(exported.blob.size)}`)
       setProgress(1)
     } catch (caught) {
       if (caught instanceof DOMException && caught.name === 'AbortError') {
-        setStatus('Eksport anulowany')
+        setStatus('Export cancelled')
         setProgress(0)
       } else {
-        setError(caught instanceof Error ? caught.message : 'Eksport nie powiódł się.')
-        setStatus('Błąd eksportu')
+        setError(caught instanceof Error ? caught.message : 'Export failed.')
+        setStatus('Export error')
       }
     } finally {
       abortRef.current = null
@@ -152,7 +152,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
       if (caught instanceof DOMException && caught.name === 'AbortError') {
         return
       }
-      setError(caught instanceof Error ? caught.message : 'Nie udało się zapisać pliku.')
+      setError(caught instanceof Error ? caught.message : 'Could not save the file.')
     }
   }
 
@@ -167,29 +167,29 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
         <>
           {running ? (
             <Button variant="danger" onClick={cancelExport}>
-              Anuluj
+              Cancel
             </Button>
           ) : (
-            <Button onClick={handleClose}>Zamknij</Button>
+            <Button onClick={handleClose}>Close</Button>
           )}
           {result && !running ? (
             <>
-              <Button onClick={() => downloadExport(result.blob, result.fileName)}>Pobierz</Button>
+              <Button onClick={() => downloadExport(result.blob, result.fileName)}>Download</Button>
               {supportsShowSaveFilePicker() ? (
-                <Button onClick={() => void saveWithPicker()}>Zapisz jako…</Button>
+                <Button onClick={() => void saveWithPicker()}>Save as…</Button>
               ) : null}
             </>
           ) : null}
           <Button variant="accent" onClick={() => void startExport()} disabled={!canExport}>
-            Eksportuj
+            Export
           </Button>
         </>
       }
     >
       <div className={styles.form}>
         <p className={styles.lead}>
-          Renderowanie i kodowanie odbywają się lokalnie. FFmpeg.wasm działa w Web Workerze, poza
-          wątkiem UI.
+          Rendering and encoding happen locally. FFmpeg.wasm runs in a Web Worker, off the UI
+          thread.
         </p>
 
         <div className={styles.row}>
@@ -212,7 +212,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
             </select>
           </label>
           <label>
-            Kodek
+            Codec
             <input
               value={
                 includeAudio
@@ -229,7 +229,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
         </div>
 
         <label>
-          Rozdzielczość
+          Resolution
           <select
             value={draft.resolution}
             disabled={running}
@@ -248,7 +248,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
         {draft.resolution === 'custom' ? (
           <div className={styles.row}>
             <label>
-              Szerokość
+              Width
               <input
                 type="number"
                 min={16}
@@ -258,7 +258,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
               />
             </label>
             <label>
-              Wysokość
+              Height
               <input
                 type="number"
                 min={16}
@@ -270,13 +270,13 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
           </div>
         ) : (
           <p className={styles.meta}>
-            Wyjście: {size.width}×{size.height}
+            Output: {size.width}×{size.height}
           </p>
         )}
 
         <div className={styles.row}>
           <label>
-            Jakość
+            Quality
             <select
               value={draft.quality}
               disabled={running}
@@ -306,7 +306,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
 
         <div className={styles.row}>
           <label>
-            Bitrate wideo (kbps)
+            Video bitrate (kbps)
             <input
               type="number"
               min={100}
@@ -316,7 +316,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
             />
           </label>
           <label>
-            Bitrate audio (kbps)
+            Audio bitrate (kbps)
             <input
               type="number"
               min={32}
@@ -335,8 +335,8 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
             onChange={(event) => patch({ includeAudio: !event.target.checked })}
           />
           <span>
-            Eksportuj bez audio
-            {!hasAudio ? <small>Timeline nie ma ścieżki audio.</small> : null}
+            Export without audio
+            {!hasAudio ? <small>The timeline has no audio track.</small> : null}
           </span>
         </label>
 
@@ -356,7 +356,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
             </select>
           </label>
           <label>
-            Nazwa pliku
+            File name
             <input
               disabled={running}
               value={draft.fileName}
@@ -391,7 +391,7 @@ export function ExportModal({ open, onClose }: ExportModalProps) {
         ) : null}
         {result ? (
           <p className={styles.success} data-export-ready={result.blob.size}>
-            Plik jest gotowy lokalnie. Możesz go pobrać albo zapisać w wybranym folderze.
+            The file is ready locally. You can download it or save it to a folder.
           </p>
         ) : null}
       </div>

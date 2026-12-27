@@ -37,7 +37,7 @@ export async function mixProjectAudio(
       continue
     }
     if (!file) {
-      warnings.push(`Brak lokalnego pliku audio dla ${asset.name}.`)
+      warnings.push(`Missing local audio file for ${asset.name}.`)
       continue
     }
 
@@ -46,14 +46,14 @@ export async function mixProjectAudio(
       if (buffer) {
         decoded.set(sourceId, buffer)
       } else if (asset?.hasAudio) {
-        warnings.push(`Nie udało się odczytać audio z ${asset.name}. Eksportuję bez tej ścieżki.`)
+        warnings.push(`Could not read audio from ${asset.name}. Exporting without that track.`)
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
         throw error
       }
       warnings.push(
-        `Nie udało się zdekodować audio z ${asset.name}. Format może być nieobsługiwany.`,
+        `Could not decode audio from ${asset.name}. The format may be unsupported.`,
       )
     }
   }
@@ -147,7 +147,7 @@ async function decodeSourceAudio(file: File, signal: AbortSignal): Promise<Audio
       const context = new AudioContext()
       const buffer = await Promise.race([
         context.decodeAudioData(await file.arrayBuffer()),
-        timeoutReject(8000, 'Przekroczono czas dekodowania audio.'),
+        timeoutReject(8000, 'Timed out while decoding audio.'),
       ])
       await context.close()
       return buffer

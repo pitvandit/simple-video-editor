@@ -23,26 +23,26 @@ export async function exportProject(
 ): Promise<ExportJobResult> {
   const duration = timelineDuration(project.clips)
   if (project.clips.length === 0 || duration <= 0) {
-    throw new Error('Dodaj klipy na timeline przed eksportem.')
+    throw new Error('Add clips to the timeline before exporting.')
   }
 
   const fps = project.exportSettings.fps
   const frameCount = Math.max(1, Math.round(duration * fps))
   if (frameCount > 18000) {
-    throw new Error('Timeline jest zbyt długi do eksportu w przeglądarce. Skróć montaż.')
+    throw new Error('The timeline is too long to export in the browser. Shorten the edit.')
   }
 
   const warnings: string[] = []
   const renderer = new FrameRenderer(project)
 
   try {
-    onProgress({ ratio: 0.02, label: 'Ładowanie FFmpeg.wasm…' })
+    onProgress({ ratio: 0.02, label: 'Loading FFmpeg.wasm…' })
     const ffmpeg = await getFFmpeg()
     throwIfAborted(signal)
 
     const exportAudio = shouldExportAudio(project)
     if (exportAudio) {
-      onProgress({ ratio: 0.06, label: 'Miksowanie audio…' })
+      onProgress({ ratio: 0.06, label: 'Mixing audio…' })
     }
     const audio = exportAudio
       ? await mixProjectAudio(project, signal)
@@ -57,14 +57,14 @@ export async function exportProject(
       const ratio = 0.1 + (index + 1) / frameCount * 0.65
       onProgress({
         ratio,
-        label: `Renderowanie klatki ${index + 1} / ${frameCount}`,
+        label: `Rendering frame ${index + 1} / ${frameCount}`,
       })
       await yieldToUi()
     }
 
     warnings.push(...renderer.warnings)
 
-    onProgress({ ratio: 0.78, label: 'Kodowanie filmu…' })
+    onProgress({ ratio: 0.78, label: 'Encoding video…' })
     const encoded = await encodeExport({
       ffmpeg,
       project,
@@ -75,17 +75,17 @@ export async function exportProject(
       onProgress: (encodeRatio) => {
         onProgress({
           ratio: 0.78 + encodeRatio * 0.2,
-          label: 'Kodowanie filmu…',
+          label: 'Encoding video…',
         })
       },
     })
 
-    onProgress({ ratio: 1, label: 'Eksport zakończony' })
+    onProgress({ ratio: 1, label: 'Export finished' })
     return { ...encoded, warnings }
   } catch (error) {
     if (isAbortError(error) || signal.aborted) {
       terminateFFmpeg()
-      throw new DOMException('Eksport anulowany.', 'AbortError')
+      throw new DOMException('Export cancelled.', 'AbortError')
     }
     throw error
   } finally {

@@ -46,7 +46,7 @@ export function EditorLayout({ onCloseProject }: EditorLayoutProps) {
           </div>
           <Splitter
             orientation="vertical"
-            label="Zmień szerokość biblioteki mediów"
+            label="Resize media library"
             onDrag={(delta) => setLeftPanelWidth(leftPanelWidth + delta)}
           />
           <div className={styles.center}>
@@ -54,7 +54,7 @@ export function EditorLayout({ onCloseProject }: EditorLayoutProps) {
           </div>
           <Splitter
             orientation="vertical"
-            label="Zmień szerokość inspectora"
+            label="Resize inspector"
             onDrag={(delta) => setRightPanelWidth(rightPanelWidth - delta)}
           />
           <div className={styles.side} style={{ width: rightPanelWidth }}>
@@ -64,7 +64,7 @@ export function EditorLayout({ onCloseProject }: EditorLayoutProps) {
 
         <Splitter
           orientation="horizontal"
-          label="Zmień wysokość timeline"
+          label="Resize timeline"
           onDrag={(delta) => setTimelineHeight(timelineHeight - delta)}
         />
 

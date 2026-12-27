@@ -1,6 +1,6 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg'
 import { toBlobURL } from '@ffmpeg/util'
-import classWorkerURL from '@ffmpeg/ffmpeg/worker?url'
+import classWorkerURL from '@ffmpeg/ffmpeg/worker?worker&url'
 import coreURL from '@ffmpeg/core?url'
 import wasmURL from '@ffmpeg/core/wasm?url'
 
@@ -33,7 +33,7 @@ async function loadFFmpeg(): Promise<FFmpeg> {
 
     if (loadingInstance !== instance) {
       instance.terminate()
-      throw new DOMException('Eksport anulowany.', 'AbortError')
+      throw new DOMException('Export cancelled.', 'AbortError')
     }
 
     ffmpeg = instance
@@ -85,6 +85,6 @@ export async function writeFileInChunks(
 
 function throwIfAborted(signal?: AbortSignal): void {
   if (signal?.aborted) {
-    throw new DOMException('Eksport anulowany.', 'AbortError')
+    throw new DOMException('Export cancelled.', 'AbortError')
   }
 }

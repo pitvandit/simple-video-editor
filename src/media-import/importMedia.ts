@@ -53,7 +53,7 @@ export async function importVideoFiles(files: PickedVideoFile[]): Promise<Import
         outcome !== 'relinked'
       ) {
         result.messages.push(outcome)
-        if (outcome.includes('duży plik')) {
+        if (outcome.includes('large file')) {
           result.imported += 1
         }
       }
@@ -63,11 +63,11 @@ export async function importVideoFiles(files: PickedVideoFile[]): Promise<Import
   await Promise.all(workers)
 
   if (result.skipped > 0) {
-    result.messages.push(`Pominięto ${result.skipped} plików już obecnych w bibliotece.`)
+    result.messages.push(`Skipped ${result.skipped} files already in the library.`)
   }
 
   if (result.relinked > 0) {
-    result.messages.push(`Ponownie podłączono ${result.relinked} plików.`)
+    result.messages.push(`Relinked ${result.relinked} files.`)
   }
 
   return result
@@ -79,7 +79,7 @@ async function importSingleVideo(
   const { file, handle } = picked
 
   if (!isSupportedVideoFile(file)) {
-    return `Pominięto ${file.name}: obsługiwane są MP4, MOV, WebM i AVI.`
+    return `Skipped ${file.name}: MP4, MOV, WebM, and AVI are supported.`
   }
 
   const fingerprint = createFingerprint(file)
@@ -146,14 +146,14 @@ async function importSingleVideo(
       })
     }
     if (file.size >= LARGE_FILE_BYTES) {
-      return `${file.name}: duży plik zostaje na dysku, ale podgląd i eksport mogą zużyć dużo pamięci.`
+      return `${file.name}: large file stays on disk, but preview and export may use a lot of memory.`
     }
     return 'imported'
   } catch (error) {
     const message =
       error instanceof Error
         ? error.message
-        : 'Nie udało się zaimportować pliku.'
+        : 'Could not import the file.'
 
     if (objectUrl) {
       revokeObjectUrl(objectUrl)

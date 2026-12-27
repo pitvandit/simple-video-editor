@@ -31,16 +31,16 @@ function touch(project: Project): Project {
 
 function statusFrom(dirty: boolean, createdAt: string, updatedAt: string): string {
   if (dirty) {
-    return 'Niezapisane zmiany'
+    return 'Unsaved changes'
   }
 
-  return createdAt === updatedAt ? 'Nowy projekt' : 'Projekt lokalny'
+  return createdAt === updatedAt ? 'New project' : 'Local project'
 }
 
 export const useProjectStore = create<ProjectState>((set, get) => ({
   project: createProject(),
   dirty: false,
-  statusLabel: 'Nowy projekt',
+  statusLabel: 'New project',
   renameProject: (name) => {
     const trimmed = name.trim()
     if (!trimmed || trimmed === get().project.name) {
@@ -203,7 +203,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     set({
       project,
       dirty: false,
-      statusLabel: 'Nowy projekt',
+      statusLabel: 'New project',
     })
   },
   markSaved: () => {

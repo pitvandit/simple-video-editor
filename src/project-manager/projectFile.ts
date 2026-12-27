@@ -5,7 +5,7 @@ import { parseProjectJson, serializeProjectJson } from './serialize'
 
 const PROJECT_PICKER_TYPES = [
   {
-    description: 'Projekt LocalCut',
+    description: 'LocalCut project',
     accept: {
       'application/json': ['.json'],
     },
@@ -13,7 +13,7 @@ const PROJECT_PICKER_TYPES = [
 ]
 
 export function projectFileName(project: Project): string {
-  const base = project.name.trim() || 'projekt'
+  const base = project.name.trim() || 'project'
   return `${base.replace(/[^\w.-]+/g, '_')}.localcut.json`
 }
 
