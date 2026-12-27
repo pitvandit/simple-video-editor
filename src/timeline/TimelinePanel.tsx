@@ -28,13 +28,14 @@ import {
   snapTimeToFrame,
   snapValue,
 } from './clipMath'
-import { MEDIA_DRAG_TYPE, SNAP_PIXELS, TRIM_HANDLE_PX } from './constants'
+import { MEDIA_DRAG_TYPE, SNAP_PIXELS, TRACK_DRAG_TYPE, TRIM_HANDLE_PX } from './constants'
 import {
   addMediaAssetToTrack,
   addTrack,
   deleteSelectedClips,
   duplicateSelectedClips,
   moveClips,
+  moveTrack,
   removeTrack,
   reorderTrack,
   splitSelectedOrPlayhead,
@@ -89,6 +90,8 @@ export function TimelinePanel() {
   const [drag, setDrag] = useState<DragState | null>(null)
   const dragRef = useRef<DragState | null>(null)
   const [dropHint, setDropHint] = useState<{ trackId: string; time: number } | null>(null)
+  const [draggingTrackId, setDraggingTrackId] = useState<string | null>(null)
+  const [trackDropId, setTrackDropId] = useState<string | null>(null)
 
   const duration = useMemo(() => {
     const clipEndTime = clips.reduce(
@@ -355,7 +358,54 @@ export function TimelinePanel() {
     }
   })
 
+  const isTrackDrag = (event: DragEvent<HTMLElement>) =>
+    event.dataTransfer.types.includes(TRACK_DRAG_TYPE)
+
+  const onTrackDragStart = (event: DragEvent<HTMLElement>, trackId: string) => {
+    event.dataTransfer.setData(TRACK_DRAG_TYPE, trackId)
+    event.dataTransfer.effectAllowed = 'move'
+    setDraggingTrackId(trackId)
+  }
+
+  const onTrackDragOver = (event: DragEvent<HTMLElement>, trackId: string) => {
+    if (!isTrackDrag(event)) {
+      return
+    }
+
+    event.preventDefault()
+    event.stopPropagation()
+    event.dataTransfer.dropEffect = 'move'
+    setTrackDropId(trackId)
+  }
+
+  const onTrackDrop = (event: DragEvent<HTMLElement>, trackId: string) => {
+    if (!isTrackDrag(event)) {
+      return
+    }
+
+    event.preventDefault()
+    event.stopPropagation()
+    const draggedId = event.dataTransfer.getData(TRACK_DRAG_TYPE)
+    const toIndex = orderedTracks.findIndex((track) => track.id === trackId)
+    setDraggingTrackId(null)
+    setTrackDropId(null)
+    if (draggedId) {
+      moveTrack(draggedId, toIndex)
+    }
+  }
+
+  const onTrackDragEnd = () => {
+    setDraggingTrackId(null)
+    setTrackDropId(null)
+  }
+
   const onDragOverLane = (event: DragEvent<HTMLDivElement>, track: Track) => {
+    if (isTrackDrag(event)) {
+      onTrackDragOver(event, track.id)
+      setDropHint(null)
+      return
+    }
+
     event.preventDefault()
     event.dataTransfer.dropEffect = 'copy'
     setDropHint({
@@ -365,6 +415,12 @@ export function TimelinePanel() {
   }
 
   const onDropLane = (event: DragEvent<HTMLDivElement>, track: Track) => {
+    if (isTrackDrag(event)) {
+      onTrackDrop(event, track.id)
+      setDropHint(null)
+      return
+    }
+
     event.preventDefault()
     setDropHint(null)
     const time = snapTime(timeFromClientX(event.clientX), [])
@@ -500,12 +556,20 @@ export function TimelinePanel() {
       <div className={styles.timeline}>
         <div className={styles.headers} ref={headersRef}>
           <div className={styles.rulerHeader}>Tracks</div>
-          {orderedTracks.map((track) => (
+          {orderedTracks.map((track, index) => (
             <TrackHeader
               key={track.id}
               track={track}
+              index={index}
+              trackCount={orderedTracks.length}
               canRemove={tracks.filter((item) => item.type === track.type).length > 1}
+              dragging={draggingTrackId === track.id}
+              dropTarget={trackDropId === track.id && draggingTrackId !== track.id}
               onChange={updateTrack}
+              onDragStart={onTrackDragStart}
+              onDragOver={onTrackDragOver}
+              onDrop={onTrackDrop}
+              onDragEnd={onTrackDragEnd}
             />
           ))}
         </div>
@@ -536,6 +600,7 @@ export function TimelinePanel() {
                   track.hidden ? styles.hidden : '',
                   track.locked ? styles.locked : '',
                   dropHint?.trackId === track.id ? styles.dropTarget : '',
+                  trackDropId === track.id && draggingTrackId !== track.id ? styles.trackDrop : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -630,11 +695,31 @@ export function TimelinePanel() {
 
 interface TrackHeaderProps {
   track: Track
+  index: number
+  trackCount: number
   canRemove: boolean
+  dragging: boolean
+  dropTarget: boolean
   onChange: (trackId: string, patch: Partial<Track>) => void
+  onDragStart: (event: DragEvent<HTMLElement>, trackId: string) => void
+  onDragOver: (event: DragEvent<HTMLElement>, trackId: string) => void
+  onDrop: (event: DragEvent<HTMLElement>, trackId: string) => void
+  onDragEnd: () => void
 }
 
-function TrackHeader({ track, canRemove, onChange }: TrackHeaderProps) {
+function TrackHeader({
+  track,
+  index,
+  trackCount,
+  canRemove,
+  dragging,
+  dropTarget,
+  onChange,
+  onDragStart,
+  onDragOver,
+  onDrop,
+  onDragEnd,
+}: TrackHeaderProps) {
   const startHeight = useRef(track.height)
   const startY = useRef(0)
 
@@ -660,8 +745,29 @@ function TrackHeader({ track, canRemove, onChange }: TrackHeaderProps) {
   }
 
   return (
-    <div className={styles.trackHeader} style={{ height: track.height }}>
+    <div
+      className={[
+        styles.trackHeader,
+        dragging ? styles.trackDragging : '',
+        dropTarget ? styles.trackDrop : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      style={{ height: track.height }}
+      onDragOver={(event) => onDragOver(event, track.id)}
+      onDrop={(event) => onDrop(event, track.id)}
+    >
       <div className={styles.trackMeta}>
+        <span
+          className={styles.trackDrag}
+          draggable
+          title="Drag to reorder"
+          aria-label={`Drag track ${track.name}`}
+          onDragStart={(event) => onDragStart(event, track.id)}
+          onDragEnd={onDragEnd}
+        >
+          ⋮⋮
+        </span>
         <strong>{track.name}</strong>
         <span>{track.type === 'video' ? 'Video' : 'Audio'}</span>
       </div>
@@ -690,10 +796,20 @@ function TrackHeader({ track, canRemove, onChange }: TrackHeaderProps) {
             {track.muted ? 'Unmute' : 'Mute'}
           </button>
         )}
-        <button type="button" onClick={() => reorderTrack(track.id, -1)} aria-label="Move track up">
+        <button
+          type="button"
+          onClick={() => reorderTrack(track.id, -1)}
+          disabled={index === 0}
+          aria-label="Move track up"
+        >
           ↑
         </button>
-        <button type="button" onClick={() => reorderTrack(track.id, 1)} aria-label="Move track down">
+        <button
+          type="button"
+          onClick={() => reorderTrack(track.id, 1)}
+          disabled={index === trackCount - 1}
+          aria-label="Move track down"
+        >
           ↓
         </button>
         {canRemove ? (

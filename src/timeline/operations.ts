@@ -381,23 +381,28 @@ export function removeTrack(trackId: string): void {
   )
 }
 
-export function reorderTrack(trackId: string, direction: -1 | 1): void {
+export function moveTrack(trackId: string, toIndex: number): void {
   const snapshot = currentTimelineSnapshot()
   const ordered = normalizeOrders(snapshot.tracks)
-  const index = ordered.findIndex((track) => track.id === trackId)
-  const nextIndex = index + direction
-  if (index < 0 || nextIndex < 0 || nextIndex >= ordered.length) {
+  const from = ordered.findIndex((track) => track.id === trackId)
+  if (from < 0 || toIndex < 0 || toIndex >= ordered.length || from === toIndex) {
     return
   }
 
   const next = [...ordered]
-  const [moved] = next.splice(index, 1)
-  next.splice(nextIndex, 0, moved)
+  const [moved] = next.splice(from, 1)
+  next.splice(toIndex, 0, moved)
 
   commitTimelineChange('Reorder tracks', {
-    tracks: normalizeOrders(next),
+    tracks: next.map((track, index) => ({ ...track, order: index })),
     clips: snapshot.clips,
   })
+}
+
+export function reorderTrack(trackId: string, direction: -1 | 1): void {
+  const ordered = normalizeOrders(currentTimelineSnapshot().tracks)
+  const index = ordered.findIndex((track) => track.id === trackId)
+  moveTrack(trackId, index + direction)
 }
 
 export function nudgeSelectedClips(frames: number): void {
