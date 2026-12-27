@@ -16,15 +16,9 @@
 }
 
 .logo {
-  display: grid;
-  place-items: center;
   width: 26px;
   height: 26px;
   border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
 }
 
 .project {

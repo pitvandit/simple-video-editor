@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AppLogo } from '@/components/AppLogo/AppLogo'
 import { Button } from '@/components/Button/Button'
 import { ProjectSettingsModal } from '@/editor'
 import { applyLoadedProject, clearProjectSession, openProjectFile } from '@/project-manager'
@@ -45,11 +46,7 @@ export function StartScreen({ onEnterEditor }: StartScreenProps) {
     <div className={styles.screen}>
       <main className={styles.main}>
         <div className={styles.brand}>
-          <svg className={styles.logo} viewBox="0 0 64 64" aria-hidden="true">
-            <rect width="64" height="64" rx="16" fill="#1b1b1b" />
-            <rect x="10" y="16" width="44" height="32" rx="4" stroke="#3D8BFF" strokeWidth="3" />
-            <path d="M26 24.5v15l15-7.5-15-7.5z" fill="#3D8BFF" />
-          </svg>
+          <AppLogo className={styles.logo} />
           <h1>LocalCut</h1>
           <p>Local video editor. Media stays on this computer.</p>
         </div>

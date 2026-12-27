@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AppLogo } from '@/components/AppLogo/AppLogo'
 import { Button } from '@/components/Button/Button'
 import {
   applyLoadedProject,
@@ -89,9 +90,7 @@ export function Topbar({ onOpenSettings, onOpenExport, onCloseProject }: TopbarP
   return (
     <header className={styles.topbar}>
       <div className={styles.brand}>
-        <span className={styles.logo} aria-hidden="true">
-          LC
-        </span>
+        <AppLogo className={styles.logo} />
         <strong>LocalCut</strong>
       </div>
 
